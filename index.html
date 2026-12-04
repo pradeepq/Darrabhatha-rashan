@@ -57,6 +57,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     <div class="stat"><span class="muted">अनुमानित प्रतीक्षा</span><strong id="wait">—</strong></div>
    </div>
    <div id="bookingMessage" class="notice">आज की बुकिंग की स्थिति यहाँ दिखेगी।</div>
+   <div id="tokenCapacityInfo" class="notice">आज के उपलब्ध टोकन लोड हो रहे हैं...</div>
    <div class="row"><button id="bookBtn" onclick="bookToken()">आज का टोकन बुक करें</button><button class="secondary" id="cancelBtn" onclick="cancelToken()">टोकन कैंसिल करें</button></div>
   </div>
   <div class="card"><h2>आज की कतार</h2><div class="tablewrap"><table><thead><tr><th>टोकन</th><th>स्थिति</th><th>समय</th></tr></thead><tbody id="queueBody"><tr><td colspan="3">लॉगिन के बाद कतार दिखाई देगी।</td></tr></tbody></table></div></div>
@@ -68,10 +69,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
    <div class="grid">
     <div class="stat"><span class="muted">आज कुल बुकिंग</span><strong id="totalCount">0</strong></div>
     <div class="stat"><span class="muted">अगला टोकन</span><strong id="nextNumber">—</strong></div>
+    <div class="stat"><span class="muted">आज बाकी टोकन</span><strong id="adminRemaining">—</strong></div>
    </div>
    <div class="row" style="margin:14px 0"><button onclick="nextCustomer()">NEXT →</button><button class="secondary" onclick="refreshAll()">Refresh</button></div>
    <h2>दुकान सेटिंग</h2>
-   <div class="grid"><div><label>दुकान का नाम</label><input id="settingName"></div><div><label>प्रति टोकन मिनट</label><select id="interval"><option value="5">5 मिनट</option><option value="10">10 मिनट</option></select></div><div><label>दुकान की स्थिति</label><select id="isOpen"><option value="true">Open</option><option value="false">Close</option></select></div></div>
+   <div class="grid">
+    <div><label>दुकान का नाम</label><input id="settingName"></div>
+    <div><label>प्रति टोकन मिनट</label><select id="interval"><option value="5">5 मिनट</option><option value="10">10 मिनट</option></select></div>
+    <div><label>दुकान की स्थिति</label><select id="isOpen"><option value="true">Open</option><option value="false">Close</option></select></div>
+    <div><label>आज अधिकतम कितने टोकन बाँटने हैं?</label><input id="tokenLimit" type="number" min="1" max="10000" value="100"></div>
+   </div>
+   <p class="muted">आज की सीमा पूरी होने पर Admin यहाँ संख्या बढ़ाकर और टोकन उपलब्ध कर सकता है। सीमा पहले से बुक टोकन से कम नहीं रखी जा सकती।</p>
    <button onclick="saveSettings()">सेटिंग सेव करें</button>
    <h2 style="margin-top:22px">आज के सभी टोकन</h2>
    <div class="tablewrap"><table><thead><tr><th>टोकन</th><th>नाम</th><th>राशन कार्ड</th><th>स्थिति</th><th>Action</th></tr></thead><tbody id="adminQueue"></tbody></table></div>
@@ -83,7 +91,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://xqvghqcyqcgzrbtxgpew.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhxdmdocWN5cWNnenJidHhncGV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODUxMzMsImV4cCI6MjExMTg2MTEzM30.8mr5GtCssOqCXc1FR5Tj3dcsLtwCOXg4heqsAk5CGss";
+const SUPABASE_ANON_KEY = "sb_publishable_UnvGfaYdYpmzl1utAomm4Q_KSC6KE_3";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
 const db = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
 let currentUser=null, profile=null, adminMode=false, registerMode=false, todayKey=new Date().toLocaleDateString('en-CA');
@@ -109,13 +117,42 @@ async function login(){
  const {data,error}=await db.auth.signInWithPassword({email:authEmail(card),password:pass});
  if(error){msg('authMsg',error.message);return} await loadUser(data.user);
 }
-async function loadUser(user){currentUser=user;let r=await db.from('profiles').select('*').eq('id',user.id).single();if(r.error){alert('Profile नहीं मिली: '+r.error.message);return}profile=r.data;adminMode=false;document.getElementById('authCard').classList.add('hidden');document.getElementById('customerCard').classList.remove('hidden');document.getElementById('welcome').textContent='नमस्ते, '+profile.full_name;document.getElementById('customerNo').textContent='राशन कार्ड: '+mask(profile.ration_card);await refreshAll()}
+async function loadUser(user){
+ currentUser=user;
+ let r=await db.from('profiles').select('*').eq('id',user.id).single();
+ if(r.error){alert('Profile नहीं मिली: '+r.error.message);return}
+ profile=r.data;adminMode=false;
+ document.getElementById('authCard').classList.add('hidden');
+ document.getElementById('customerCard').classList.remove('hidden');
+ document.getElementById('welcome').textContent='नमस्ते, '+profile.full_name;
+ document.getElementById('customerNo').textContent='राशन कार्ड: '+mask(profile.ration_card);
+ await refreshAll();
+}
 function mask(s){s=String(s||'');return s.length>4?'••••'+s.slice(-4):'••••'}
-async function logout(){if(db)await db.auth.signOut();currentUser=null;profile=null;adminMode=false;document.getElementById('authCard').classList.remove('hidden');document.getElementById('customerCard').classList.add('hidden');document.getElementById('adminLoginCard').classList.remove('hidden');document.getElementById('adminPanel').classList.add('hidden')}
-async function bookToken(){if(!requireDb()||!profile)return;let {data,error}=await db.rpc('book_my_token');if(error){alert(error.message);return}await refreshAll();alert('टोकन बुकिंग का अनुरोध सफल हुआ। आपका टोकन नंबर ऊपर देखें।')}
-async function cancelToken(){if(!profile)return;if(!confirm('क्या आप आज का टोकन कैंसिल करना चाहते हैं?'))return;let {error}=await db.rpc('cancel_my_token');if(error){alert(error.message);return}alert('टोकन कैंसिल हो गया।');await refreshAll()}
+async function logout(){
+ if(db)await db.auth.signOut();
+ currentUser=null;profile=null;adminMode=false;
+ document.getElementById('authCard').classList.remove('hidden');
+ document.getElementById('customerCard').classList.add('hidden');
+ document.getElementById('adminLoginCard').classList.remove('hidden');
+ document.getElementById('adminPanel').classList.add('hidden');
+}
+async function bookToken(){
+ if(!requireDb()||!profile)return;
+ const {data,error}=await db.rpc('book_my_token');
+ if(error){alert(error.message);await refreshAll();return}
+ await refreshAll();
+ alert('टोकन बुकिंग का अनुरोध सफल हुआ। आपका टोकन नंबर ऊपर देखें।');
+}
+async function cancelToken(){
+ if(!profile)return;
+ if(!confirm('क्या आप आज का टोकन कैंसिल करना चाहते हैं?'))return;
+ let {error}=await db.rpc('cancel_my_token');
+ if(error){alert(error.message);return}
+ alert('टोकन कैंसिल हो गया।');await refreshAll();
+}
 
-/* FIX: tokens और profiles को अलग-अलग पढ़ें; गलत embedded relationship हटाया गया है। */
+/* Tokens और profiles अलग-अलग पढ़े जाते हैं, ताकि PostgREST embedded relation पर निर्भरता न रहे। */
 async function refreshAll(){
  if(!requireDb())return;
  const s=await db.from('shop_settings').select('*').eq('id',1).maybeSingle();
@@ -127,10 +164,13 @@ async function refreshAll(){
   .select('id,user_id,token_number,status,created_at')
   .eq('token_date',todayKey)
   .order('token_number',{ascending:true});
- if(q.error){console.error('Tokens load error:',q.error);document.getElementById('bookingMessage').textContent='टोकन लोड नहीं हो पाए: '+q.error.message;return}
+ if(q.error){
+  console.error('Tokens load error:',q.error);
+  const info=document.getElementById('tokenCapacityInfo');
+  if(info)info.textContent='टोकन लोड नहीं हो पाए: '+q.error.message;
+  return;
+ }
  const rows=q.data||[];
-
- // Profiles को tokens.user_id = profiles.id से अलग query में जोड़ें।
  const userIds=[...new Set(rows.map(x=>x.user_id).filter(Boolean))];
  let profileMap={};
  if(userIds.length){
@@ -141,46 +181,112 @@ async function refreshAll(){
  rows.forEach(x=>x.person=profileMap[x.user_id]||null);
 
  const activeRows=rows.filter(x=>x.status!=='cancelled');
+ const dailyLimit=Math.max(0,Number(s.data?.token_limit)||100);
+ const remainingTokens=Math.max(0,dailyLimit-activeRows.length);
+
+ document.getElementById('tokenCapacityInfo').textContent =
+  remainingTokens>0
+   ? `आज की सीमा: ${dailyLimit} | बुक हो चुके: ${activeRows.length} | बाकी टोकन: ${remainingTokens}`
+   : `आज के सभी ${dailyLimit} टोकन समाप्त हो गए हैं।`;
+
  document.getElementById('queueBody').innerHTML=activeRows.map(x=>
   `<tr><td>${x.token_number??'—'}</td><td>${statusHi(x.status)}</td><td>${x.created_at?new Date(x.created_at).toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`
  ).join('')||'<tr><td colspan="3">आज अभी कोई टोकन नहीं है।</td></tr>';
 
  if(profile&&currentUser){
   const mine=rows.find(x=>x.user_id===currentUser.id&&x.status!=='cancelled');
+  const alreadyBooked=!!mine;
+  const shopOpen=s.data?.is_open!==false;
+  document.getElementById('bookBtn').disabled=alreadyBooked||remainingTokens<=0||!shopOpen;
+
   if(mine){
-   // केवल पहले के WAITING टोकन गिने जाते हैं; बुलाया जा चुका टोकन प्रतीक्षा में नहीं है।
    const ahead=rows.filter(x=>Number(x.token_number)<Number(mine.token_number)&&x.status==='waiting').length;
    document.getElementById('myToken').textContent=mine.token_number??'—';
    document.getElementById('ahead').textContent=mine.status==='waiting'?ahead:0;
    const interval=Number(s.data?.token_interval)||5;
    document.getElementById('wait').textContent=mine.status==='waiting'?(ahead*interval)+' मिनट':'अब आपकी बारी / स्थिति अपडेट है';
    document.getElementById('bookingMessage').textContent='आपका टोकन: '+statusHi(mine.status);
-   document.getElementById('bookBtn').disabled=true;
    document.getElementById('cancelBtn').disabled=!['waiting','called'].includes(mine.status);
   }else{
    document.getElementById('myToken').textContent='—';
    document.getElementById('ahead').textContent='—';
    document.getElementById('wait').textContent='—';
-   document.getElementById('bookingMessage').textContent='आज आपने टोकन बुक नहीं किया है।';
-   document.getElementById('bookBtn').disabled=false;
+   document.getElementById('bookingMessage').textContent=
+    remainingTokens<=0?'आज के सभी टोकन समाप्त हो गए हैं। Admin से संपर्क करें।':
+    !shopOpen?'दुकान अभी बंद है।':'आज आपने टोकन बुक नहीं किया है।';
    document.getElementById('cancelBtn').disabled=true;
   }
  }
+
  if(adminMode){
   document.getElementById('totalCount').textContent=activeRows.length;
+  document.getElementById('adminRemaining').textContent=remainingTokens;
   const next=rows.find(x=>x.status==='waiting');
   document.getElementById('nextNumber').textContent=next?next.token_number:'—';
   document.getElementById('adminQueue').innerHTML=rows.map(x=>
    `<tr><td>${x.token_number??'—'}</td><td>${x.person?.full_name||'—'}</td><td>${mask(x.person?.ration_card||'')}</td><td>${statusHi(x.status)}</td><td>${x.status==='waiting'?`<button onclick="markStatus('${x.id}','called')">Call</button>`:''} ${['waiting','called'].includes(x.status)?`<button class="secondary" onclick="markStatus('${x.id}','missed')">Missed</button>`:''} ${x.status==='called'?`<button onclick="markStatus('${x.id}','completed')">Done</button>`:''}</td></tr>`
   ).join('');
-  if(s.data){document.getElementById('settingName').value=s.data.shop_name||'';document.getElementById('interval').value=String(s.data.token_interval||5);document.getElementById('isOpen').value=String(s.data.is_open)}
+  if(s.data){
+   document.getElementById('settingName').value=s.data.shop_name||'';
+   document.getElementById('interval').value=String(s.data.token_interval||5);
+   document.getElementById('isOpen').value=String(s.data.is_open);
+   document.getElementById('tokenLimit').value=s.data.token_limit||100;
+  }
  }
 }
 function statusHi(s){return ({waiting:'प्रतीक्षा में',called:'बुलाया गया',completed:'पूरा',missed:'Missed',cancelled:'कैंसिल'})[s]||s}
-async function adminLogin(){if(!requireDb())return;let card=document.getElementById('adminRation').value.trim(),pass=document.getElementById('adminPassword').value;let {data,error}=await db.auth.signInWithPassword({email:authEmail(card),password:pass});if(error){msg('adminMsg',error.message);return}let a=await db.from('admins').select('user_id').eq('user_id',data.user.id).maybeSingle();if(a.error||!a.data){await db.auth.signOut();msg('adminMsg','इस खाते को Admin अनुमति नहीं है।');return}currentUser=data.user;adminMode=true;document.getElementById('adminLoginCard').classList.add('hidden');document.getElementById('adminPanel').classList.remove('hidden');await refreshAll()}
-async function nextCustomer(){let {data,error}=await db.rpc('call_next_token');if(error){alert(error.message);return}alert(data?'अगला टोकन बुलाया गया: '+data:'कोई प्रतीक्षा करता ग्राहक नहीं है।');await refreshAll()}
-async function markStatus(id,status){let {error}=await db.from('tokens').update({status}).eq('id',id);if(error){alert(error.message);return}await refreshAll()}
-async function saveSettings(){let {error}=await db.from('shop_settings').update({shop_name:document.getElementById('settingName').value,token_interval:Number(document.getElementById('interval').value),is_open:document.getElementById('isOpen').value==='true'}).eq('id',1);if(error){alert(error.message);return}alert('सेटिंग सेव हो गई।');await refreshAll()}
-if(db){db.auth.getSession().then(async({data})=>{if(data.session)await loadUser(data.session.user)});setInterval(()=>{if(currentUser)refreshAll()},15000)}
+async function adminLogin(){
+ if(!requireDb())return;
+ let card=document.getElementById('adminRation').value.trim(),pass=document.getElementById('adminPassword').value;
+ let {data,error}=await db.auth.signInWithPassword({email:authEmail(card),password:pass});
+ if(error){msg('adminMsg',error.message);return}
+ let a=await db.from('admins').select('user_id').eq('user_id',data.user.id).maybeSingle();
+ if(a.error||!a.data){await db.auth.signOut();msg('adminMsg','इस खाते को Admin अनुमति नहीं है।');return}
+ currentUser=data.user;adminMode=true;
+ document.getElementById('adminLoginCard').classList.add('hidden');
+ document.getElementById('adminPanel').classList.remove('hidden');
+ await refreshAll();
+}
+async function nextCustomer(){
+ let {data,error}=await db.rpc('call_next_token');
+ if(error){alert(error.message);return}
+ alert(data?'अगला टोकन बुलाया गया: '+data:'कोई प्रतीक्षा करता ग्राहक नहीं है।');
+ await refreshAll();
+}
+async function markStatus(id,status){
+ let {error}=await db.from('tokens').update({status}).eq('id',id);
+ if(error){alert(error.message);return}
+ await refreshAll();
+}
+async function saveSettings(){
+ if(!requireDb()||!adminMode){alert('पहले Admin लॉगिन करें।');return}
+ const limit=Number(document.getElementById('tokenLimit').value);
+ if(!Number.isInteger(limit)||limit<1||limit>10000){
+  alert('टोकन सीमा 1 से 10000 के बीच रखें।');return;
+ }
+ const {data:currentTokens,error:countError}=await db.from('tokens')
+  .select('id')
+  .eq('token_date',todayKey)
+  .neq('status','cancelled');
+ if(countError){alert('आज के टोकन की जानकारी नहीं मिली: '+countError.message);return}
+ if(limit>(10000)){alert('अधिकतम सीमा 10000 है।');return}
+ if(limit<(currentTokens||[]).length){
+  alert('नई सीमा पहले से बुक हुए टोकन से कम नहीं हो सकती।');return;
+ }
+ const {error}=await db.from('shop_settings').update({
+  shop_name:document.getElementById('settingName').value,
+  token_interval:Number(document.getElementById('interval').value),
+  is_open:document.getElementById('isOpen').value==='true',
+  token_limit:limit
+ }).eq('id',1);
+ if(error){alert('सेटिंग सेव नहीं हुई: '+error.message);return}
+ alert('आज की टोकन सीमा सफलतापूर्वक अपडेट हो गई।');
+ await refreshAll();
+}
+if(db){
+ db.auth.getSession().then(async({data})=>{if(data.session)await loadUser(data.session.user)});
+ setInterval(()=>{if(currentUser)refreshAll()},15000);
+}
 </script>
 </body></html>
+
