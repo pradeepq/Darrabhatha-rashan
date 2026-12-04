@@ -84,7 +84,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://xqvghqcyqcgzrbtxgpew.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXAiLCJyZWYiOiJ4cXZn aHFjeXFjZ3pyYnR4Z3BldyIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk2Mjg1MTMzLCJleHAiOjIxMTE4NjExMzN9.8mr5GtCssOqCXc1FR5Tj3dcsLtwCOXg4heqsAk5CGss".replace(/\s/g,'');
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhxdmdocWN5cWNnenJidHhncGV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODUxMzMsImV4cCI6MjExMTg2MTEzM30.8mr5GtCssOqCXc1FR5Tj3dcsLtwCOXg4heqsAk5CGss;
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
 const db = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
 let currentUser=null, profile=null, adminMode=false, registerMode=false, todayKey=localDate(new Date());
@@ -157,4 +157,17 @@ async function refreshAll(){
   if(s.data){document.getElementById('settingName').value=s.data.shop_name||'';document.getElementById('interval').value=s.data.token_interval||5;document.getElementById('leadMinutes').value=s.data.notification_lead_minutes??10;document.getElementById('isOpen').value=String(s.data.is_open)}}
  await loadSchedules()
 }
-function statusHi(s){return ({waiting:'प्रतीक्षा में',called:'बुलाया गया',completed:'पू
+function statusHi(s){return ({waiting:'प्रतीक्षा में',called:'बुलाया गया',completed:'पूरा',missed:'Missed',cancelled:'कैंसिल'})[s]||s}
+async function adminLogin(){if(!requireDb())return;let card=document.getElementById('adminRation').value.trim(),pass=document.getElementById('adminPassword').value;let {data,error}=await db.auth.signInWithPassword({email:authEmail(card),password:pass});if(error){msg('adminMsg',error.message);return}let a=await db.from('admins').select('user_id').eq('user_id',data.user.id).maybeSingle();if(a.error||!a.data){await db.auth.signOut();msg('adminMsg','इस खाते को Admin अनुमति नहीं है।');return}currentUser=data.user;adminMode=true;document.getElementById('adminLoginCard').classList.add('hidden');document.getElementById('adminPanel').classList.remove('hidden');await refreshAll()}
+async function nextCustomer(){let {data,error}=await db.rpc('call_next_token');if(error){alert(error.message);return}alert(data?'अगला टोकन बुलाया गया: '+data:'कोई प्रतीक्षा करता ग्राहक नहीं है।');await refreshAll()}
+async function markStatus(id,status){let {error}=await db.from('tokens').update({status}).eq('id',id);if(error){alert(error.message);return}await refreshAll()}
+async function saveSettings(){
+ const interval=Number(document.getElementById('interval').value),lead=Number(document.getElementById('leadMinutes').value);
+ if(!Number.isInteger(interval)||interval<1||interval>1440){alert('प्रति टोकन मिनट 1 से 1440 के बीच डालें।');return}
+ if(!Number.isInteger(lead)||lead<0||lead>1440){alert('पहले सूचना का समय 0 से 1440 मिनट के बीच डालें।');return}
+ const {error}=await db.from('shop_settings').update({shop_name:document.getElementById('settingName').value,token_interval:interval,notification_lead_minutes:lead,is_open:document.getElementById('isOpen').value==='true'}).eq('id',1);
+ if(error){alert(error.message);return}alert('सेटिंग सेव हो गई।');await refreshAll()
+}
+if(db){db.auth.getSession().then(async({data})=>{if(data.session)await loadUser(data.session.user)});setInterval(()=>{if(currentUser)refreshAll()},15000)}
+</script>
+</body></html>
