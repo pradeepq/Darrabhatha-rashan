@@ -1,8 +1,7 @@
 <!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ration Token India</title>
 <style>
 :root{--green:#16794b;--dark:#124b35;--bg:#f3f7f4;--line:#dce8df;--muted:#63736a}
@@ -13,9 +12,8 @@ main{max-width:980px;margin:-14px auto 40px;padding:0 14px}.card{background:whit
 h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 button,.tab{border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:white;font-weight:650;cursor:pointer}
 button.secondary,.tab{background:#e8f2eb;color:var(--dark)}.tab.active{background:var(--green);color:white}
-button:disabled{opacity:.5;cursor:not-allowed}
 input,select{width:100%;padding:12px;border:1px solid #cbd9ce;border-radius:10px;margin:6px 0 12px;font:inherit;background:white}
-label{font-size:13px;font-weight:650}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{font-size:13px;font-weight:650} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .hidden{display:none!important}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
 .stat{background:#f0f7f2;border-radius:12px;padding:14px}.stat strong{display:block;font-size:25px;color:var(--dark)}
 .notice{padding:12px;border-radius:10px;background:#fff8df;color:#735b12;font-size:13px;margin:10px 0}
@@ -28,221 +26,106 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <body>
 <header><div class="wrap"><h1>🌾 Ration Token India</h1><p>डिजिटल टोकन • आसान बुकिंग • पारदर्शी कतार</p></div></header>
 <main>
- <div class="card"><div class="row"><div><b id="shopTitle">राशन दुकान</b><div class="muted" id="shopStatus">दुकान की स्थिति लोड हो रही है…</div></div><div style="text-align:right"><span class="muted">आज की तारीख</span><br><b id="today"></b></div></div></div>
- <div class="tabs"><button class="tab active" id="customerTab" onclick="showTab('customer')">ग्राहक</button><button class="tab" id="adminTab" onclick="showTab('admin')">Admin</button></div>
+ <div class="card">
+  <div class="row"><div><b id="shopTitle">राशन दुकान</b><div class="muted" id="shopStatus">दुकान की स्थिति लोड हो रही है…</div></div><div style="text-align:right"><span class="muted">आज की तारीख</span><br><b id="today"></b></div></div>
+ </div>
+ <div class="tabs">
+  <button class="tab active" id="customerTab" onclick="showTab('customer')">ग्राहक</button>
+  <button class="tab" id="adminTab" onclick="showTab('admin')">Admin</button>
+ </div>
  <section id="customerView">
   <div class="card" id="authCard">
-   <h2>ग्राहक लॉगिन / नया रजिस्ट्रेशन</h2><div class="notice">राशन कार्ड नंबर आपका Username होगा। पहली बार रजिस्ट्रेशन करें।</div>
-   <div class="grid"><div><label>राशन कार्ड नंबर</label><input id="ration" placeholder="राशन कार्ड नंबर" autocomplete="username"></div><div><label>पासवर्ड</label><input id="password" type="password" placeholder="कम से कम 6 अक्षर" autocomplete="current-password"></div></div>
-   <div id="registerFields" class="hidden grid"><div><label>पूरा नाम</label><input id="fullName" placeholder="अपना नाम"></div><div><label>मोबाइल नंबर (वैकल्पिक)</label><input id="mobile" inputmode="numeric" placeholder="मोबाइल नंबर"></div></div>
-   <div class="row"><button onclick="login()">लॉगिन</button><button class="secondary" onclick="toggleRegister()">नया रजिस्ट्रेशन</button></div><p class="muted" id="authMsg"></p>
+   <h2>ग्राहक लॉगिन / नया रजिस्ट्रेशन</h2>
+   <div class="notice">राशन कार्ड नंबर आपका Username होगा। पहली बार रजिस्ट्रेशन करें।</div>
+   <div class="grid">
+    <div><label>राशन कार्ड नंबर</label><input id="ration" placeholder="राशन कार्ड नंबर" autocomplete="username"></div>
+    <div><label>पासवर्ड</label><input id="password" type="password" placeholder="कम से कम 6 अक्षर" autocomplete="current-password"></div>
+   </div>
+   <div id="registerFields" class="hidden grid">
+    <div><label>पूरा नाम</label><input id="fullName" placeholder="अपना नाम"></div>
+    <div><label>मोबाइल नंबर (वैकल्पिक)</label><input id="mobile" inputmode="numeric" placeholder="मोबाइल नंबर"></div>
+   </div>
+   <div class="row"><button onclick="login()">लॉगिन</button><button class="secondary" onclick="toggleRegister()">नया रजिस्ट्रेशन</button></div>
+   <p class="muted" id="authMsg"></p>
   </div>
   <div class="card hidden" id="customerCard">
    <div class="row"><div><h2 id="welcome">नमस्ते</h2><p class="muted" id="customerNo"></p></div><button class="secondary" onclick="logout()">लॉगआउट</button></div>
-   <div class="grid"><div class="stat"><span class="muted">आपका टोकन नंबर</span><strong id="myToken">—</strong></div><div class="stat"><span class="muted">आपसे आगे</span><strong id="ahead">—</strong></div><div class="stat"><span class="muted">अनुमानित प्रतीक्षा</span><strong id="wait">—</strong></div></div>
+   <div class="grid">
+    <div class="stat"><span class="muted">आपका टोकन नंबर</span><strong id="myToken">—</strong></div>
+    <div class="stat"><span class="muted">आपसे आगे</span><strong id="ahead">—</strong></div>
+    <div class="stat"><span class="muted">अनुमानित प्रतीक्षा</span><strong id="wait">—</strong></div>
+   </div>
    <div id="bookingMessage" class="notice">आज की बुकिंग की स्थिति यहाँ दिखेगी।</div>
    <div class="row"><button id="bookBtn" onclick="bookToken()">आज का टोकन बुक करें</button><button class="secondary" id="cancelBtn" onclick="cancelToken()">टोकन कैंसिल करें</button></div>
   </div>
-  <div class="card hidden" id="customerScheduleCard"><h2>दुकान का आने वाला शेड्यूल</h2><p class="muted">Admin ने जिन तारीखों का समय तय किया है, वे यहाँ दिखाई देंगी।</p><div id="customerSchedule" class="muted">शेड्यूल लोड हो रहा है…</div></div>
   <div class="card"><h2>आज की कतार</h2><div class="tablewrap"><table><thead><tr><th>टोकन</th><th>स्थिति</th><th>समय</th></tr></thead><tbody id="queueBody"><tr><td colspan="3">लॉगिन के बाद कतार दिखाई देगी।</td></tr></tbody></table></div></div>
  </section>
  <section id="adminView" class="hidden">
   <div class="card" id="adminLoginCard"><h2>Admin Login</h2><label>राशन कार्ड नंबर / Username</label><input id="adminRation" placeholder="Admin Username"><label>पासवर्ड</label><input id="adminPassword" type="password" placeholder="पासवर्ड"><button onclick="adminLogin()">Admin लॉगिन</button><p class="muted" id="adminMsg"></p></div>
   <div class="card hidden" id="adminPanel">
    <div class="row"><h2>Admin Dashboard</h2><button class="secondary" onclick="logout()">लॉगआउट</button></div>
-   <div class="grid"><div class="stat"><span class="muted">आज कुल बुकिंग</span><strong id="totalCount">0</strong></div><div class="stat"><span class="muted">अगला टोकन</span><strong id="nextNumber">—</strong></div></div>
+   <div class="grid">
+    <div class="stat"><span class="muted">आज कुल बुकिंग</span><strong id="totalCount">0</strong></div>
+    <div class="stat"><span class="muted">अगला टोकन</span><strong id="nextNumber">—</strong></div>
+   </div>
    <div class="row" style="margin:14px 0"><button onclick="nextCustomer()">NEXT →</button><button class="secondary" onclick="refreshAll()">Refresh</button></div>
    <h2>दुकान सेटिंग</h2>
-   <div class="grid">
-    <div><label>दुकान का नाम</label><input id="settingName"></div>
-    <div><label>प्रति टोकन मिनट (अपनी मर्जी से)</label><input id="interval" type="number" min="1" max="1440" step="1" placeholder="जैसे 3 या 7"></div>
-    <div><label>ग्राहक को पहले सूचना (मिनट)</label><input id="leadMinutes" type="number" min="0" max="1440" step="1" placeholder="जैसे 10"></div>
-    <div><label>आज की दुकान स्थिति</label><select id="isOpen"><option value="true">Open</option><option value="false">Close</option></select></div>
-   </div>
+   <div class="grid"><div><label>दुकान का नाम</label><input id="settingName"></div><div><label>प्रति टोकन मिनट</label><select id="interval"><option value="5">5 मिनट</option><option value="10">10 मिनट</option></select></div><div><label>दुकान की स्थिति</label><select id="isOpen"><option value="true">Open</option><option value="false">Close</option></select></div></div>
    <button onclick="saveSettings()">सेटिंग सेव करें</button>
-   <div class="card" style="background:#f8fbf8;margin-top:20px">
-    <h2>अपनी मर्जी की तारीखों का शेड्यूल</h2>
-    <p class="muted">पूरा महीना भरना जरूरी नहीं। जितने दिन चाहें, उतने दिन चुनें। चुनी हुई सभी तारीखों पर एक ही समय लागू होगा।</p>
-    <div class="grid">
-     <div><label>शुरुआती तारीख</label><input type="date" id="scheduleFrom"></div>
-     <div><label>आखिरी तारीख</label><input type="date" id="scheduleTo"></div>
-     <div><label>दुकान खुलने का समय</label><input type="time" id="scheduleOpen" value="08:00"></div>
-     <div><label>दुकान बंद होने का समय</label><input type="time" id="scheduleClose" value="14:00"></div>
-    </div>
-    <label style="display:flex;align-items:center;gap:8px;margin:4px 0 12px"><input id="scheduleClosed" type="checkbox" style="width:auto;margin:0"> चुनी हुई सभी तारीखों पर दुकान बंद रहेगी</label>
-    <button onclick="saveScheduleRange()">चुनी हुई तारीखों का शेड्यूल सेव करें</button>
-    <p class="muted" id="scheduleMsg"></p>
-    <h2 style="margin-top:20px">पहले से सेव शेड्यूल</h2>
-    <div id="adminScheduleList" class="muted">शेड्यूल लोड हो रहा है…</div>
-   </div>
    <h2 style="margin-top:22px">आज के सभी टोकन</h2>
    <div class="tablewrap"><table><thead><tr><th>टोकन</th><th>नाम</th><th>राशन कार्ड</th><th>स्थिति</th><th>Action</th></tr></thead><tbody id="adminQueue"></tbody></table></div>
   </div>
  </section>
- <div class="card"><h2>जरूरी सूचना</h2><p class="muted">यह शुरुआती संस्करण है। वास्तविक उपयोग से पहले Admin खाता, Supabase RLS और दुकान की प्रक्रिया जाँच लें। ग्राहक का पूरा राशन कार्ड नंबर सार्वजनिक कतार में नहीं दिखाया जाता।</p></div>
+ <div class="card"><h2>जरूरी सूचना</h2><p class="muted">यह शुरुआती संस्करण है। वास्तविक राशन दुकान में उपयोग से पहले Admin खाता, Supabase RLS और दुकान की प्रक्रिया जाँच लें। ग्राहक का पूरा राशन कार्ड नंबर सार्वजनिक कतार में नहीं दिखाया जाता।</p></div>
 </main>
 <footer>Ration Token India • डिजिटल कतार प्रबंधन</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-'use strict';
+/* Supabase Dashboard → Project Settings → API से URL और anon key भरें */
 const SUPABASE_URL = "https://xqvghqcyqcgzrbtxgpew.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhxdmdocWN5cWNnenJidHhncGV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODUxMzMsImV4cCI6MjExMTg2MTEzM30.8mr5GtCssOqCXc1FR5Tj3dcsLtwCOXg4heqsAk5CGss";
-const supabaseLib = window.supabase;
-const db = (SUPABASE_URL.startsWith('https://') && supabaseLib && typeof supabaseLib.createClient === 'function')
-  ? supabaseLib.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-let currentUser=null, profile=null, adminMode=false, registerMode=false;
-const todayKey=localDate(new Date());
-
-function localDate(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
-function byId(id){return document.getElementById(id)}
-byId('today').textContent=new Date().toLocaleDateString('hi-IN');
-byId('scheduleFrom').value=todayKey;byId('scheduleTo').value=todayKey;
-function msg(id,t,ok=false){const e=byId(id);if(e){e.textContent=t;e.className=ok?'muted success':'muted'}}
-function requireDb(){
- if(!db){alert('Supabase की JavaScript लाइब्रेरी लोड नहीं हुई। इंटरनेट चालू करके पेज Refresh करें।');return false}
- return true
-}
-function showTab(t){byId('customerView').classList.toggle('hidden',t!=='customer');byId('adminView').classList.toggle('hidden',t!=='admin');byId('customerTab').classList.toggle('active',t==='customer');byId('adminTab').classList.toggle('active',t==='admin')}
-function toggleRegister(){registerMode=!registerMode;byId('registerFields').classList.toggle('hidden',!registerMode);byId('authCard').querySelector('.row button').textContent=registerMode?'रजिस्ट्रेशन करें':'लॉगिन'}
-function cleanCard(){return byId('ration').value.trim().replace(/\s/g,'')}
+const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
+const db = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+let currentUser=null, profile=null, adminMode=false, registerMode=false, todayKey=new Date().toLocaleDateString('en-CA');
+document.getElementById('today').textContent=new Date().toLocaleDateString('hi-IN');
+function msg(id,t,ok=false){let e=document.getElementById(id);e.textContent=t;e.className=ok?'muted success':'muted';}
+function requireDb(){if(!db){alert('पहले index.html में Supabase URL और anon key भरें। README देखें।');return false}return true}
+function showTab(t){document.getElementById('customerView').classList.toggle('hidden',t!=='customer');document.getElementById('adminView').classList.toggle('hidden',t!=='admin');document.getElementById('customerTab').classList.toggle('active',t==='customer');document.getElementById('adminTab').classList.toggle('active',t==='admin')}
+function toggleRegister(){registerMode=!registerMode;document.getElementById('registerFields').classList.toggle('hidden',!registerMode);document.querySelector('#authCard .row button').textContent=registerMode?'रजिस्ट्रेशन करें':'लॉगिन';}
+function cleanCard(){return document.getElementById('ration').value.trim().replace(/\s/g,'')}
 function authEmail(card){return card.toLowerCase()+'@rationtoken.local'}
-
 async function login(){
- if(!requireDb())return;
- const card=cleanCard(),pass=byId('password').value;
+ if(!requireDb())return; const card=cleanCard(), pass=document.getElementById('password').value;
  if(!card||pass.length<6){msg('authMsg','राशन कार्ड नंबर और कम से कम 6 अक्षर का पासवर्ड डालें।');return}
- try{
-  if(registerMode){
-   const name=byId('fullName').value.trim();if(!name){msg('authMsg','अपना नाम भरें।');return}
-   const {data,error}=await db.auth.signUp({email:authEmail(card),password:pass,options:{data:{ration_card:card,full_name:name}}});
-   if(error){msg('authMsg',error.message);return}
-   const uid=data.user?.id;if(!uid){msg('authMsg','रजिस्ट्रेशन पूरा नहीं हुआ। Supabase में email confirmation बंद करें।');return}
-   const ins=await db.from('profiles').insert({id:uid,ration_card:card,full_name:name,mobile:byId('mobile').value.trim()||null});
-   if(ins.error){msg('authMsg','Profile save error: '+ins.error.message);return}
-   msg('authMsg','रजिस्ट्रेशन सफल। अब लॉगिन करें।',true);registerMode=false;byId('registerFields').classList.add('hidden');return
-  }
-  const {data,error}=await db.auth.signInWithPassword({email:authEmail(card),password:pass});
+ if(registerMode){
+  const name=document.getElementById('fullName').value.trim(); if(!name){msg('authMsg','अपना नाम भरें।');return}
+  let {data,error}=await db.auth.signUp({email:authEmail(card),password:pass,options:{data:{ration_card:card,full_name:name}}});
   if(error){msg('authMsg',error.message);return}
-  await loadUser(data.user);
- }catch(e){msg('authMsg','समस्या: '+(e.message||e))}
-}
-async function loadUser(user){
- currentUser=user;
- const r=await db.from('profiles').select('*').eq('id',user.id).single();
- if(r.error){alert('Profile नहीं मिली: '+r.error.message);return}
- profile=r.data;adminMode=false;
- byId('authCard').classList.add('hidden');byId('customerCard').classList.remove('hidden');byId('customerScheduleCard').classList.remove('hidden');
- byId('welcome').textContent='नमस्ते, '+profile.full_name;byId('customerNo').textContent='राशन कार्ड: '+mask(profile.ration_card);
- await refreshAll();
-}
-function mask(s){s=String(s||'');return s.length>4?'••••'+s.slice(-4):'••••'}
-async function logout(){
- if(db)await db.auth.signOut();
- currentUser=null;profile=null;adminMode=false;
- byId('authCard').classList.remove('hidden');byId('customerCard').classList.add('hidden');byId('customerScheduleCard').classList.add('hidden');
- byId('adminLoginCard').classList.remove('hidden');byId('adminPanel').classList.add('hidden');showTab('customer');
-}
-async function bookToken(){
- if(!requireDb()||!profile)return;
- const {data,error}=await db.rpc('book_my_token');if(error){alert(error.message);return}
- await refreshAll();alert('टोकन बुकिंग का अनुरोध सफल हुआ। आपका टोकन नंबर ऊपर देखें।')
-}
-async function cancelToken(){
- if(!profile)return;if(!confirm('क्या आप आज का टोकन कैंसिल करना चाहते हैं?'))return;
- const {error}=await db.rpc('cancel_my_token');if(error){alert(error.message);return}
- alert('टोकन कैंसिल हो गया।');await refreshAll()
-}
-function dateHi(v){if(!v)return '—';return new Date(v+'T00:00:00').toLocaleDateString('hi-IN',{day:'2-digit',month:'short',year:'numeric'})}
-function timeHi(v){if(!v)return '—';let [h,m]=v.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'})}
-
-async function loadSchedules(){
- if(!currentUser)return;
- const end=new Date();end.setDate(end.getDate()+60);
- const r=await db.from('shop_schedule').select('shop_date,opening_time,closing_time,is_closed').gte('shop_date',todayKey).lte('shop_date',localDate(end)).order('shop_date',{ascending:true});
- if(r.error){
-  byId('customerSchedule').textContent='शेड्यूल लोड नहीं हुआ: '+r.error.message;
-  if(adminMode)byId('adminScheduleList').textContent='शेड्यूल लोड नहीं हुआ: '+r.error.message;
-  return
+  const uid=data.user?.id;if(!uid){msg('authMsg','रजिस्ट्रेशन पूरा नहीं हुआ। Supabase में email confirmation बंद करें।');return}
+  let ins=await db.from('profiles').insert({id:uid,ration_card:card,full_name:name,mobile:document.getElementById('mobile').value.trim()||null});
+  if(ins.error){msg('authMsg','Profile save error: '+ins.error.message);return}
+  msg('authMsg','रजिस्ट्रेशन सफल। अब लॉगिन करें।',true);registerMode=false;document.getElementById('registerFields').classList.add('hidden');return;
  }
- const list=r.data||[];
- byId('customerSchedule').innerHTML=list.length?'<div class="tablewrap"><table><thead><tr><th>तारीख</th><th>दुकान का समय</th><th>स्थिति</th></tr></thead><tbody>'+list.map(x=>`<tr><td>${dateHi(x.shop_date)}</td><td>${x.is_closed?'—':timeHi(x.opening_time)+' से '+timeHi(x.closing_time)}</td><td>${x.is_closed?'<span class="danger">बंद</span>':'<span class="success">खुली रहेगी</span>'}</td></tr>`).join('')+'</tbody></table></div>':'अभी Admin ने कोई आने वाला शेड्यूल सेव नहीं किया है।';
- if(adminMode)byId('adminScheduleList').innerHTML=list.length?'<div class="tablewrap"><table><thead><tr><th>तारीख</th><th>समय</th><th>स्थिति</th><th></th></tr></thead><tbody>'+list.map(x=>`<tr><td>${dateHi(x.shop_date)}</td><td>${x.is_closed?'—':timeHi(x.opening_time)+' से '+timeHi(x.closing_time)}</td><td>${x.is_closed?'बंद':'खुली'}</td><td><button class="secondary" onclick="deleteSchedule('${x.shop_date}')">हटाएँ</button></td></tr>`).join('')+'</tbody></table></div>':'कोई शेड्यूल सेव नहीं है।'
+ const {data,error}=await db.auth.signInWithPassword({email:authEmail(card),password:pass});
+ if(error){msg('authMsg',error.message);return} await loadUser(data.user);
 }
-async function saveScheduleRange(){
- if(!requireDb()||!adminMode)return;
- const from=byId('scheduleFrom').value,to=byId('scheduleTo').value,closed=byId('scheduleClosed').checked;
- const opening=byId('scheduleOpen').value,closing=byId('scheduleClose').value;
- if(!from||!to||from>to){msg('scheduleMsg','शुरुआती और आखिरी तारीख सही चुनें।');return}
- if(!closed&&(!opening||!closing||opening>=closing)){msg('scheduleMsg','खुलने का समय बंद होने के समय से पहले होना चाहिए।');return}
- const start=new Date(from+'T00:00:00'),finish=new Date(to+'T00:00:00'),days=Math.round((finish-start)/86400000)+1;
- if(days>366){msg('scheduleMsg','एक बार में अधिकतम 366 दिन चुन सकते हैं।');return}
- const payload=[];for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);payload.push({shop_date:localDate(d),opening_time:closed?null:opening,closing_time:closed?null:closing,is_closed:closed})}
- const {error}=await db.from('shop_schedule').upsert(payload,{onConflict:'shop_date'});
- if(error){msg('scheduleMsg','सेव नहीं हुआ: '+error.message);return}
- msg('scheduleMsg',days+' दिनों का शेड्यूल सफलतापूर्वक सेव हो गया।',true);await loadSchedules()
-}
-async function deleteSchedule(date){
- if(!confirm(dateHi(date)+' का शेड्यूल हटाएँ?'))return;
- const {error}=await db.from('shop_schedule').delete().eq('shop_date',date);
- if(error){alert('हटाया नहीं जा सका: '+error.message);return}await loadSchedules()
-}
-async function refreshAll(){
- if(!requireDb())return;
- const s=await db.from('shop_settings').select('*').eq('id',1).maybeSingle();
- if(!s.error&&s.data){byId('shopTitle').textContent=s.data.shop_name||'राशन दुकान';byId('shopStatus').textContent=s.data.is_open?'🟢 दुकान खुली है':'🔴 दुकान बंद है'}
- const q=await db.from('tokens').select('id,user_id,token_number,status,created_at').eq('token_date',todayKey).order('token_number',{ascending:true});
- if(q.error){console.error('Tokens load error:',q.error);byId('bookingMessage').textContent='टोकन लोड नहीं हो पाए: '+q.error.message;return}
- const rows=q.data||[],userIds=[...new Set(rows.map(x=>x.user_id).filter(Boolean))];let profileMap={};
- if(userIds.length){const p=await db.from('profiles').select('id,full_name,ration_card').in('id',userIds);if(p.error)console.warn('Profiles load warning:',p.error);else (p.data||[]).forEach(person=>profileMap[person.id]=person)}
- rows.forEach(x=>x.person=profileMap[x.user_id]||null);
- const activeRows=rows.filter(x=>x.status!=='cancelled');
- byId('queueBody').innerHTML=activeRows.map(x=>`<tr><td>${x.token_number??'—'}</td><td>${statusHi(x.status)}</td><td>${x.created_at?new Date(x.created_at).toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'}):'—'}</td></tr>`).join('')||'<tr><td colspan="3">आज अभी कोई टोकन नहीं है।</td></tr>';
- if(profile&&currentUser){
-  const mine=rows.find(x=>x.user_id===currentUser.id&&x.status!=='cancelled');
-  if(mine){const ahead=rows.filter(x=>Number(x.token_number)<Number(mine.token_number)&&x.status==='waiting').length;byId('myToken').textContent=mine.token_number??'—';byId('ahead').textContent=mine.status==='waiting'?ahead:0;const interval=Number(s.data?.token_interval)||5;byId('wait').textContent=mine.status==='waiting'?(ahead*interval)+' मिनट':'अब आपकी बारी / स्थिति अपडेट है';byId('bookingMessage').textContent='आपका टोकन: '+statusHi(mine.status);byId('bookBtn').disabled=true;byId('cancelBtn').disabled=!['waiting','called'].includes(mine.status)}
-  else{byId('myToken').textContent='—';byId('ahead').textContent='—';byId('wait').textContent='—';byId('bookingMessage').textContent='आज आपने टोकन बुक नहीं किया है।';byId('bookBtn').disabled=false;byId('cancelBtn').disabled=true}
- }
- if(adminMode){
-  byId('totalCount').textContent=activeRows.length;const next=rows.find(x=>x.status==='waiting');byId('nextNumber').textContent=next?next.token_number:'—';
-  byId('adminQueue').innerHTML=rows.map(x=>`<tr><td>${x.token_number??'—'}</td><td>${x.person?.full_name||'—'}</td><td>${mask(x.person?.ration_card||'')}</td><td>${statusHi(x.status)}</td><td>${x.status==='waiting'?`<button onclick="markStatus('${x.id}','called')">Call</button>`:''} ${['waiting','called'].includes(x.status)?`<button class="secondary" onclick="markStatus('${x.id}','missed')">Missed</button>`:''} ${x.status==='called'?`<button onclick="markStatus('${x.id}','completed')">Done</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">आज कोई टोकन नहीं है।</td></tr>';
-  if(s.data){byId('settingName').value=s.data.shop_name||'';byId('interval').value=s.data.token_interval||5;byId('leadMinutes').value=s.data.notification_lead_minutes??10;byId('isOpen').value=String(s.data.is_open)}
- }
- await loadSchedules()
+async function loadUser(user){currentUser=user;let r=await db.from('profiles').select('*').eq('id',user.id).single();if(r.error){alert('Profile नहीं मिली: '+r.error.message);return}profile=r.data;adminMode=false;document.getElementById('authCard').classList.add('hidden');document.getElementById('customerCard').classList.remove('hidden');document.getElementById('welcome').textContent='नमस्ते, '+profile.full_name;document.getElementById('customerNo').textContent='राशन कार्ड: '+mask(profile.ration_card);await refreshAll()}
+function mask(s){return s.length>4?'••••'+s.slice(-4):'••••'}
+async function logout(){if(db)await db.auth.signOut();currentUser=null;profile=null;adminMode=false;document.getElementById('authCard').classList.remove('hidden');document.getElementById('customerCard').classList.add('hidden');document.getElementById('adminLoginCard').classList.remove('hidden');document.getElementById('adminPanel').classList.add('hidden')}
+async function bookToken(){if(!requireDb()||!profile)return;let {data,error}=await db.rpc('book_my_token');if(error){alert(error.message);return}alert('टोकन बुक हो गया। आपका टोकन: '+data);await refreshAll()}
+async function cancelToken(){if(!profile)return;if(!confirm('क्या आप आज का टोकन कैंसिल करना चाहते हैं?'))return;let {error}=await db.rpc('cancel_my_token');if(error){alert(error.message);return}alert('टोकन कैंसिल हो गया।');await refreshAll()}
+async function refreshAll(){if(!requireDb())return;let s=await db.from('shop_settings').select('*').eq('id',1).maybeSingle();if(!s.error&&s.data){document.getElementById('shopTitle').textContent=s.data.shop_name;document.getElementById('shopStatus').textContent=s.data.is_open?'🟢 दुकान खुली है':'🔴 दुकान बंद है';}
+ let q=await db.from('tokens').select('id,token_number,status,created_at,profiles(full_name,ration_card)').eq('token_date',todayKey).order('token_number');
+ if(q.error){console.log(q.error);return}let rows=q.data||[];
+ document.getElementById('queueBody').innerHTML=rows.filter(x=>x.status!=='cancelled').map(x=>`<tr><td>${x.token_number}</td><td>${statusHi(x.status)}</td><td>${new Date(x.created_at).toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'})}</td></tr>`).join('')||'<tr><td colspan="3">आज अभी कोई टोकन नहीं है।</td></tr>';
+ if(profile){let mine=rows.find(x=>x.id&&x.status!=='cancelled'&&x.profiles?.ration_card===profile.ration_card);if(mine){let ahead=rows.filter(x=>x.token_number<mine.token_number&&['waiting','called'].includes(x.status)).length;document.getElementById('myToken').textContent=mine.token_number;document.getElementById('ahead').textContent=ahead;let interval=s.data?.token_interval||5;document.getElementById('wait').textContent=(ahead*interval)+' मिनट';document.getElementById('bookingMessage').textContent='आपका टोकन: '+statusHi(mine.status);document.getElementById('bookBtn').disabled=true;document.getElementById('cancelBtn').disabled=!['waiting','called'].includes(mine.status)}else{document.getElementById('myToken').textContent='—';document.getElementById('ahead').textContent='—';document.getElementById('wait').textContent='—';document.getElementById('bookingMessage').textContent='आज आपने टोकन बुक नहीं किया है।';document.getElementById('bookBtn').disabled=false;document.getElementById('cancelBtn').disabled=true}}
+ if(adminMode){document.getElementById('totalCount').textContent=rows.filter(x=>x.status!=='cancelled').length;let next=rows.find(x=>x.status==='waiting');document.getElementById('nextNumber').textContent=next?next.token_number:'—';document.getElementById('adminQueue').innerHTML=rows.map(x=>`<tr><td>${x.token_number}</td><td>${x.profiles?.full_name||'—'}</td><td>${mask(x.profiles?.ration_card||'')}</td><td>${statusHi(x.status)}</td><td>${x.status==='waiting'?`<button onclick="markStatus('${x.id}','called')">Call</button>`:''} ${['waiting','called'].includes(x.status)?`<button class="secondary" onclick="markStatus('${x.id}','missed')">Missed</button>`:''} ${x.status==='called'?`<button onclick="markStatus('${x.id}','completed')">Done</button>`:''}</td></tr>`).join('');if(s.data){document.getElementById('settingName').value=s.data.shop_name;document.getElementById('interval').value=s.data.token_interval;document.getElementById('isOpen').value=String(s.data.is_open)}}
 }
 function statusHi(s){return ({waiting:'प्रतीक्षा में',called:'बुलाया गया',completed:'पूरा',missed:'Missed',cancelled:'कैंसिल'})[s]||s}
-async function adminLogin(){
- if(!requireDb())return;
- const card=byId('adminRation').value.trim(),pass=byId('adminPassword').value;
- if(!card||!pass){msg('adminMsg','Admin Username और पासवर्ड भरें।');return}
- const {data,error}=await db.auth.signInWithPassword({email:authEmail(card),password:pass});
- if(error){msg('adminMsg',error.message);return}
- const a=await db.from('admins').select('user_id').eq('user_id',data.user.id).maybeSingle();
- if(a.error||!a.data){await db.auth.signOut();msg('adminMsg','इस खाते को Admin अनुमति नहीं है।');return}
- currentUser=data.user;profile=null;adminMode=true;byId('adminLoginCard').classList.add('hidden');byId('adminPanel').classList.remove('hidden');await refreshAll()
-}
-async function nextCustomer(){
- if(!requireDb()||!adminMode)return;
- const {data,error}=await db.rpc('call_next_token');if(error){alert(error.message);return}
- alert(data?'अगला टोकन बुलाया गया: '+data:'कोई प्रतीक्षा करता ग्राहक नहीं है।');await refreshAll()
-}
-async function markStatus(id,status){
- const {error}=await db.from('tokens').update({status}).eq('id',id);if(error){alert(error.message);return}await refreshAll()
-}
-async function saveSettings(){
- if(!requireDb()||!adminMode)return;
- const interval=Number(byId('interval').value),lead=Number(byId('leadMinutes').value);
- if(!Number.isInteger(interval)||interval<1||interval>1440){alert('प्रति टोकन मिनट 1 से 1440 के बीच डालें।');return}
- if(!Number.isInteger(lead)||lead<0||lead>1440){alert('पहले सूचना का समय 0 से 1440 मिनट के बीच डालें।');return}
- const {error}=await db.from('shop_settings').update({shop_name:byId('settingName').value,token_interval:interval,notification_lead_minutes:lead,is_open:byId('isOpen').value==='true'}).eq('id',1);
- if(error){alert(error.message);return}alert('सेटिंग सेव हो गई।');await refreshAll()
-}
-if(db){
- db.auth.getSession().then(async({data,error})=>{if(error){console.warn(error);return}if(data.session){await loadUser(data.session.user)}}).catch(e=>console.error('Session check:',e));
- setInterval(()=>{if(currentUser)refreshAll().catch(e=>console.error('Refresh:',e))},15000)
-}else{
- console.error('Supabase JS library missing. Check internet/CDN access.');
- byId('shopStatus').textContent='Supabase लाइब्रेरी लोड नहीं हुई। इंटरनेट जाँचें।'
-}
+async function adminLogin(){if(!requireDb())return;let card=document.getElementById('adminRation').value.trim(),pass=document.getElementById('adminPassword').value;let {data,error}=await db.auth.signInWithPassword({email:authEmail(card),password:pass});if(error){msg('adminMsg',error.message);return}let a=await db.from('admins').select('user_id').eq('user_id',data.user.id).maybeSingle();if(a.error||!a.data){await db.auth.signOut();msg('adminMsg','इस खाते को Admin अनुमति नहीं है।');return}currentUser=data.user;adminMode=true;document.getElementById('adminLoginCard').classList.add('hidden');document.getElementById('adminPanel').classList.remove('hidden');await refreshAll()}
+async function nextCustomer(){let {data,error}=await db.rpc('call_next_token');if(error){alert(error.message);return}alert(data?'अगला टोकन बुलाया गया: '+data:'कोई प्रतीक्षा करता ग्राहक नहीं है।');await refreshAll()}
+async function markStatus(id,status){let {error}=await db.from('tokens').update({status}).eq('id',id);if(error){alert(error.message);return}await refreshAll()}
+async function saveSettings(){let {error}=await db.from('shop_settings').update({shop_name:document.getElementById('settingName').value,token_interval:Number(document.getElementById('interval').value),is_open:document.getElementById('isOpen').value==='true'}).eq('id',1);if(error){alert(error.message);return}alert('सेटिंग सेव हो गई।');await refreshAll()}
+if(db){db.auth.getSession().then(async({data})=>{if(data.session)await loadUser(data.session.user)});setInterval(()=>{if(currentUser)refreshAll()},15000)}
 </script>
-</body>
-</html>
+</body></html>
